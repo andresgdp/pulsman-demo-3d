@@ -5,7 +5,6 @@ y el navegador bloquea los módulos ES.
 """
 import http.server
 import os
-import socketserver
 
 PORT = int(os.environ.get("PORT", "5173"))
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +19,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ".json": "application/json",
         ".svg": "image/svg+xml",
         ".html": "text/html",
+        ".webp": "image/webp",
+        ".glb": "model/gltf-binary",
     }
 
     def end_headers(self):
@@ -27,7 +28,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # la vitrina 3D pide unos 35 archivos a la vez
+
+
+with Server(("127.0.0.1", PORT), Handler) as httpd:
     print(f"Demo Pulsman en http://127.0.0.1:{PORT}")
     httpd.serve_forever()

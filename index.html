@@ -17,19 +17,23 @@
   <link rel="preconnect" href="https://pulsman.co" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/css/pulsman.css">
+  <link rel="stylesheet" href="assets/css/vitrina.css">
   <script type="module" src="assets/js/home.js"></script>
 </head>
 <body data-vitrina="noche">
 <main id="main">
 
-  <!-- HERO: dos vitrinas -->
-  <section class="hero velvet" data-vitrina="noche" data-intro aria-label="Temporada de Prima">
-    <div class="hero__stage" aria-hidden="true"><canvas id="chain"></canvas>
-      <figure class="vitrina-dia" data-only="dia" data-vdia><img src="https://pulsman.co/cdn/shop/files/pulsman-girls-banner.jpg?width=900" srcset="https://pulsman.co/cdn/shop/files/pulsman-girls-banner.jpg?width=600 600w, https://pulsman.co/cdn/shop/files/pulsman-girls-banner.jpg?width=900 900w, https://pulsman.co/cdn/shop/files/pulsman-girls-banner.jpg?width=1300 1300w" sizes="(max-width:900px) 80vw, 36vw" alt="" width="904" height="1600" loading="lazy" decoding="async"><span class="vitrina-dia__sheen"></span></figure>
+  <!-- HERO: la joyería en 3D. Al inicio, la campaña; al elegir una sección, la cámara viaja hasta ella -->
+  <section class="hero velvet" data-vitrina="noche" data-sala="home" data-intro aria-label="Temporada de Prima">
+    <div class="vt-escena">
+      <img class="vt-foto vt-foto--home es-visible" src="assets/vitrina/respaldo/home.webp" alt="" width="1920" height="1080" fetchpriority="high">
+      <canvas id="vt-lienzo" aria-hidden="true"></canvas>
     </div>
+    <div class="vt-velo" aria-hidden="true"></div>
+    <div class="vt-puntos" id="vt-puntos"></div>
+
     <div class="wrap hero__grid">
-      <!-- Noche · Él -->
-      <div class="hero__copy" data-only="noche">
+      <div class="hero__copy" data-copy>
         <h1 class="display d-xl hero__title">
           <span class="line reveal-line"><span style="--d:.7s">Ya llegó</span></span>
           <span class="line reveal-line"><span style="--d:.82s">tu Prima</span></span>
@@ -44,21 +48,14 @@
           <a class="btn btn--ghost" href="producto.html?p=cadena-dubai-ice-65cm"><span class="u">En vitrina: Dubai Ice 65 cm</span></a>
         </div>
       </div>
-      <!-- Día · Ella -->
-      <div class="hero__copy" data-only="dia">
-        <h1 class="display d-xl hero__title">
-          <span class="line"><span>El dije</span></span>
-          <span class="line"><span>va de regalo</span></span>
-        </h1>
-        <p class="lead">Pulsman Girls: elige tu cadena Bolita Palito, Singapur o Veneciana. El dije te lo regalamos.</p>
-        <div class="hero__pct" aria-label="35% de descuento">
-          <span class="big oro-text" aria-hidden="true"><span data-count-dia="35">35</span><small>%</small></span>
-          <span class="meta" aria-hidden="true"><span class="label">Hoy</span><span class="mono" style="font-size:1rem">OFF</span></span>
-        </div>
-        <div class="hero__cta">
-          <a class="btn btn--oro" href="producto.html?p=cadena-dije-gratis-girls">Elegir mi cadena <span class="btn__meta">$158.899</span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn btn--ghost" href="coleccion.html?c=pulsman-girls"><span class="u">Ver Pulsman Girls</span></a>
-        </div>
+    </div>
+
+    <div class="vt-rotulo" id="vt-rotulo" aria-live="polite" hidden>
+      <h2 class="display d-m" id="vt-titulo"></h2>
+      <p class="lead" id="vt-texto"></p>
+      <div class="vt-rotulo__ir">
+        <a class="btn btn--ghost" id="vt-coleccion" href="coleccion.html"><span class="u"></span></a>
+        <button class="btn btn--ghost" id="vt-volver" type="button"><span class="u">Ver toda la vitrina</span></button>
       </div>
     </div>
 
@@ -68,20 +65,31 @@
       <button type="button" aria-pressed="false" data-vit="dia"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>Día · Ella</button>
     </div>
 
-    <div class="hero__data fade-up" style="--d:1.85s">
-      <ul class="wrap">
-        <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Envío gratis a todo Colombia</li>
-        <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Garantía certificada</li>
-        <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Paga con Addi o contra entrega</li>
-        <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 17.3l-5.2 3 1.4-5.9L3.6 10.4l6-.5L12 4.3l2.4 5.6 6 .5-4.6 4 1.4 5.9z"/></svg>+2.500 clientes satisfechos</li>
-      </ul>
+    <div class="vt-pasos">
+      <button class="vt-paso" id="vt-antes" type="button" aria-label="Sección anterior"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="vt-paso" id="vt-despues" type="button" aria-label="Sección siguiente"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
+
+    <aside class="vt-ficha" id="vt-ficha" hidden>
+      <p class="vt-ficha__nombre" id="vt-f-nombre"></p>
+      <p class="vt-ficha__precio"><strong id="vt-f-precio"></strong> <s id="vt-f-antes"></s> <span id="vt-f-dto"></span></p>
+      <p class="vt-ficha__datos" id="vt-f-datos"></p>
+      <a class="btn btn--oro" id="vt-f-ir" href="#">Ver producto</a>
+    </aside>
+
+    <nav class="vt-salas" aria-label="Vitrinas"><ul id="vt-salas"></ul></nav>
+    <div class="vt-carga" id="vt-carga" aria-hidden="true"><i></i></div>
   </section>
 
-  <!-- Atajos -->
-  <nav class="rail" aria-label="Categorías">
-    <div class="wrap"><ul data-rail></ul></div>
-  </nav>
+  <!-- Garantías de compra -->
+  <div class="hero__data">
+  <ul class="wrap">
+      <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Envío gratis a todo Colombia</li>
+      <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Garantía certificada</li>
+      <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Paga con Addi o contra entrega</li>
+      <li><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 17.3l-5.2 3 1.4-5.9L3.6 10.4l6-.5L12 4.3l2.4 5.6 6 .5-4.6 4 1.4 5.9z"/></svg>+2.500 clientes satisfechos</li>
+    </ul>
+  </div>
 
   <!-- Ice Deluxe -->
   <section class="sec sec--marfil" id="ice" aria-labelledby="ice-t">

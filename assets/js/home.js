@@ -1,79 +1,25 @@
 import { PRODUCTS } from './data.js';
 import { money, img, srcset, byHandle, pctOff } from './store.js';
-import { mountChrome, cardHTML, initReveal, initTrack, countUp, lightSwitch, reduced, finePointer, esc } from './ui.js';
-import { ChainStage } from './chain.js';
+import { mountChrome, cardHTML, initReveal, initTrack, countUp, reduced, finePointer, esc } from './ui.js';
+import { mountVitrina } from './vitrina.js';
 
 mountChrome({ overHero: true });
 
 /* ---------- Hero ---------- */
 const hero = document.querySelector('.hero');
-const stage = new ChainStage(document.getElementById('chain'), hero, { mode: 'noche', reduced });
+mountVitrina(hero);
 
-// Vitrina de día: paralaje y reflejo que siguen al cursor (solo puntero fino)
-const vdia = hero.querySelector('[data-vdia]');
-if (vdia && finePointer && !reduced) {
-  hero.addEventListener('pointermove', (e) => {
-    if (hero.dataset.vitrina !== 'dia') return;
-    const r = vdia.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    vdia.style.setProperty('--lx', `${clamp01(x) * 100}%`);
-    vdia.style.setProperty('--ly', `${clamp01(y) * 100}%`);
-    vdia.style.setProperty('--px', `${(clamp01(x) - 0.5) * -14}px`);
-    vdia.style.setProperty('--py', `${(clamp01(y) - 0.5) * -10}px`);
-  }, { passive: true });
-}
-function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-
-// Secuencia: foco → cadena cae → titular → % → CTA → datos
+// Secuencia: titular → % → CTA
 requestAnimationFrame(() => {
   hero.classList.add('is-in');
   countUp(hero.querySelector('[data-count]'), 43, { delay: 1250, dur: 1500 });
 });
 
-// Interruptor de vitrina
-const sw = hero.querySelector('[data-switch]');
-const thumb = sw.querySelector('.switch__thumb');
-const btns = [...sw.querySelectorAll('button')];
-const placeThumb = () => {
-  const on = btns.find((b) => b.getAttribute('aria-pressed') === 'true');
-  thumb.style.width = on.offsetWidth + 'px';
-  thumb.style.transform = `translateX(${on.offsetLeft - 4}px)`;
-};
-placeThumb();
-addEventListener('resize', placeThumb);
-document.fonts?.ready.then(placeThumb);
-
-btns.forEach((b) => b.addEventListener('click', () => {
-  const v = b.dataset.vit;
-  if (hero.dataset.vitrina === v) return;
-  lightSwitch(b, () => {
-    hero.dataset.vitrina = v;
-    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    placeThumb();
-    stage.setMode(v);
-    document.querySelector('meta[name="theme-color"]').content = v === 'dia' ? '#f4ede3' : '#0b0907';
-    document.querySelector('.header').dataset.vitrina = scrollY < 40 ? v : document.querySelector('.header').dataset.vitrina;
-    document.body.dataset.vitrina = v === 'dia' && scrollY < innerHeight ? 'dia' : 'noche';
-  });
-  if (v === 'dia') countUp(hero.querySelector('[data-count-dia]'), 35, { delay: 350, dur: 1100 });
-  else countUp(hero.querySelector('[data-count]'), 43, { delay: 350, dur: 1100 });
-}));
 // el header vuelve a "noche" al salir del hero
 addEventListener('scroll', () => { if (scrollY > innerHeight * 0.8) document.body.dataset.vitrina = 'noche'; else document.body.dataset.vitrina = hero.dataset.vitrina; }, { passive: true });
 
-/* ---------- Atajos ---------- */
-const first = (h, i = 0) => byHandle(h)?.images[i]?.src;
-const rail = [
-  ['coleccion.html?c=exclusividades-pulsman', 'Exclusividades', first('pulsera-colors-ice')],
-  ['coleccion.html?c=ice-deluxe', 'Ice Deluxe', first('cadena-dubai-ice-65cm')],
-  ['coleccion.html?c=cadenas', 'Cadenas', first('cadena-cubana-plana-60cm-6mm')],
-  ['coleccion.html?c=pulseras', 'Pulseras', first('pulsera-cubana-diamantada-10mm-19cm')],
-  ['coleccion.html?c=pulsman-girls', 'Pulsman Girls', first('pulsera-gigi-msk-18cm')],
-  ['#regalo', 'Regalos', 'https://pulsman.co/cdn/shop/files/5_Caja.png'],
-  ['coleccion.html?c=ofertas', '% Ofertas', first('cadena-militar-diamantada-italiana-rosa-4mm'), 'is-oferta'],
-];
-document.querySelector('[data-rail]').innerHTML = rail.map(([h, t, s, c]) => `
-  <li class="${c || ''}"><a href="${h}"><img src="${img(s, 120)}" alt="" width="52" height="52" loading="lazy"><span class="mono">${t}</span></a></li>`).join('');
+// el botón de WhatsApp no tapa el menú de vitrinas
+new IntersectionObserver(([e]) => document.querySelector('.help').classList.toggle('is-hidden', e.isIntersecting)).observe(hero.querySelector('.vt-salas'));
 
 /* ---------- Ice Deluxe ---------- */
 const ice = PRODUCTS.filter((p) => p.collections.includes('ice-deluxe')).sort((a, b) => Number(b.available) - Number(a.available));

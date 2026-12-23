@@ -4,7 +4,10 @@ Propuesta visual navegable para presentar a Pulsman. **Es una demo local: no pro
 
 ## Cómo abrirla
 
-**En línea:** https://andresgdp.github.io/pulsman-demo/ (GitHub Pages; las páginas llevan `noindex` para no competir con pulsman.co en buscadores).
+**En línea** (GitHub Pages; las páginas llevan `noindex` para no competir con pulsman.co en buscadores):
+
+- **Esta versión, con la joyería en 3D:** https://andresgdp.github.io/pulsman-demo-3d/
+- **Versión anterior, con la cadena animada:** https://andresgdp.github.io/pulsman-demo/
 
 **En local:**
 
@@ -18,8 +21,8 @@ No se abre con doble clic (`file://`): los módulos ES necesitan un servidor. `s
 
 ## Qué mostrar en la presentación
 
-1. **Hero:** la cadena es la **foto real** de la Dubai Ice, cortada en tramos y animada con física. Entrada: los eslabones se revelan desde arriba, dos frentes de luz bajan por las hebras y se encuentran en el fondo de la U con destellos. Después queda quieta, con un vaivén mínimo; al pasar el cursor se mueve con inercia y vuelve a su forma. La luz del cursor se refleja en el metal, la sombra se proyecta al lado opuesto y los destellos salen de las piedras reales del pavé.
-2. **Interruptor "Noche · Él / Día · Ella"** (arriba a la derecha): la luz se abre en círculo desde el botón, la cadena se cambia por una vitrina en arco con la foto real de Pulsman Girls (con reflejo que sigue al cursor) y la tipografía pasa de pesada a ligera.
+1. **Hero:** una joyería en 3D con una vitrina circular de siete secciones. Al inicio se ve la campaña; al elegir una sección (menú inferior, flechas, arrastre o clic en la vitrina) la cámara viaja hasta ella sin cortes. Al pasar por una joya, esta se eleva, se ilumina y muestra nombre y precio; el clic abre su ficha.
+2. **Interruptor "Noche · Él / Día · Ella"** (arriba a la derecha, solo en escritorio): lleva a Pulsman Girls o de vuelta al inicio. La página se aclara solo cuando la cámara llega.
 3. **Cadenas por grosor:** filtro por milímetros. A la izquierda, una vitrina fija muestra la cadena activa (foto, nombre, precio) y una varilla de oro con su **grosor a tamaño real aproximado**; en el celular cada fila lleva miniatura.
 4. **Amanecer:** al bajar desde Pulseras, el scroll lleva de la noche (él) al día (ella).
 5. **Ficha** (`producto.html?p=cadena-dubai-ice-65cm`):
@@ -47,7 +50,7 @@ No se abre con doble clic (`file://`): los módulos ES necesitan un servidor. `s
 
 **Pendiente del cliente:**
 - Orden real de "Más vendidos", que no es público (por eso no aparece ese atajo).
-- Para la vitrina de día interactiva: un recorte con fondo transparente de una cadena fina con dije (como el de la Dubai Ice que ya se usa).
+- Fotos sobre fondo negro o PNG transparente de los 13 productos que aún no pueden entrar en la vitrina 3D, y de las cadenas finas de Pulsman Girls.
 - Rango de "Precio justo": el sitio dice $150–350 mil, pero hay piezas de $399.000 (Dubai Ice, Barril Deluxe). Confirmar el rango.
 
 ## Estructura
@@ -55,11 +58,13 @@ No se abre con doble clic (`file://`): los módulos ES necesitan un servidor. `s
 ```
 index.html · coleccion.html · producto.html
 assets/css/pulsman.css   tokens (noche/día), tipografía por roles, componentes, secciones
-assets/js/chain.js       física + render en Canvas 2D a partir de la foto real (luz, sombra, destellos, entrada)
-assets/js/rig-dubai.js   eje y piedras de la foto, generado por tools/rig_cadena.py
+assets/js/vitrina.js     hero: menú de secciones, ficha, elección de nivel y alternativa con imágenes
+assets/js/escena.js      escena 3D: cámara, luz focal, reflejo y desenfoque
+assets/js/vendor/three.js three.js r186 empaquetado
+assets/css/vitrina.css   estilos del hero
+assets/vitrina/          escena, fotos de producto e imágenes de respaldo (se generan en fase2/)
 assets/js/proof.js       artistas, precio justo, "Sí cumplimos" y FAQ de la ficha
-assets/img/dubai-ice.webp foto recortada de la cadena
-tools/rig_cadena.py      saca el eje y las piedras de un PNG transparente (Pillow)
+assets/js/chain.js · rig-dubai.js · assets/img/dubai-ice.webp · tools/   hero anterior (cadena animada), ya sin uso en la página
 assets/js/ui.js          header, menú, carrito, búsqueda, tarjetas, revelados, transición de luz
 assets/js/store.js       carrito, formato de pesos, reglas comerciales
 assets/js/data.js        catálogo real extraído de pulsman.co
@@ -78,8 +83,9 @@ assets/js/home.js · collection.js · product.js
 
 ## Accesibilidad y rendimiento
 
-- Con `prefers-reduced-motion`: sin intro, la cadena estática y ya asentada, y el amanecer resuelto en su estado final.
+- Con `prefers-reduced-motion`: sin intro, cambio de sección por fundido en lugar de viaje de cámara, y el amanecer resuelto en su estado final.
 - Foco visible, áreas táctiles de 44 px y `aria-live` en precio, carrito y filtros.
 - Al hacer foco en la galería, se navega con las flechas.
-- El canvas se pausa fuera de pantalla y con la pestaña oculta. Los eslabones se pre-renderizan una vez como sprites.
+- El 3D se descarga después de la página y se pausa fuera de pantalla o con la pestaña oculta. Si el equipo no llega, baja de calidad; sin WebGL 2 o con ahorro de datos quedan las imágenes fijas.
+- Para forzar un nivel: `?modo=alto`, `medio`, `bajo` o `imagen`. `?vitrina=cadenas` abre directamente una sección.
 - Las imágenes llevan `srcset` del CDN de Shopify y carga diferida.
